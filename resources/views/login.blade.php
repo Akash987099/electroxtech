@@ -275,16 +275,69 @@
                 display: none;
             }
         }
+        /* Match the storefront's clean blue and white visual language. */
+        body { font-family: "Segoe UI", Arial, sans-serif; background: #f5f8fc; overflow-x: hidden; }
+        .scene { padding: 92px 20px 16px; overflow: hidden; }
+        .scene::before { width: 440px; height: 440px; top: 10%; right: -180px; background: rgba(0, 112, 255, .07); }
+        .scene::after { width: 340px; height: 340px; bottom: 0; left: -150px; background: rgba(0, 112, 255, .06); }
+        .workspace-art { display: none; }
+        .store-header { position: absolute; top: 0; left: 0; right: 0; height: 76px; background: #fff; border-bottom: 1px solid #e7edf5; display: flex; align-items: center; justify-content: space-between; padding: 0 max(24px, calc((100% - 1180px) / 2)); z-index: 2; }
+        .store-header img { width: 178px; height: auto; display: block; }
+        .store-header a { color: #075dc5; text-decoration: none; font-size: 14px; font-weight: 600; }
+        .card { width: min(100%, 440px); background: #fff; border: 1px solid #e4ebf4; border-radius: 20px; padding: 30px 38px; box-shadow: 0 18px 55px rgba(19, 54, 100, .09); }
+        .brand-tag { color: #0671ed; background: #edf5ff; letter-spacing: .12em; }
+        h1 { text-align: left; color: #092653; font-size: 1.85rem; }
+        .subtext { text-align: left; color: #71819a; line-height: 1.5; }
+        label { color: #18335b; font-size: .9rem; }
+        input[type="email"], input[type="password"] { border-color: #dbe4ef; }
+        input[type="email"]:focus, input[type="password"]:focus { border-color: #1677ff; box-shadow: 0 0 0 4px rgba(22,119,255,.1); }
+        .remember input { accent-color: #0875ed; }
+        .submit-btn { background: #0875ed; box-shadow: 0 10px 24px rgba(8,117,237,.2); }
+        .submit-btn:hover { background: #0565d2; box-shadow: 0 14px 28px rgba(8,117,237,.25); }
+        @media (max-width: 640px) { .scene { padding: 92px 18px 16px; } .card { padding: 24px 22px; } .store-header { padding: 0 20px; } .store-header img { width: 150px; } }
+        .scene { display: flex; align-items: center; justify-content: center; }
+        .login-layout { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr 1fr; width: min(920px, 100%); min-height: 450px; background: #fff; border: 1px solid #e3ebf5; border-radius: 24px; overflow: hidden; box-shadow: 0 24px 70px rgba(15, 45, 90, .12); }
+        .welcome-panel { position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; padding: 48px; color: #fff; background: linear-gradient(145deg, #061d48 0%, #0754ae 70%, #087bf1 100%); }
+        .welcome-panel::after { content: ''; position: absolute; width: 300px; height: 300px; border: 1px solid rgba(255,255,255,.2); border-radius: 50%; right: -100px; bottom: -120px; box-shadow: 0 0 0 45px rgba(255,255,255,.05), 0 0 0 90px rgba(255,255,255,.04); }
+        .welcome-panel .eyebrow { font-size: 12px; font-weight: 700; letter-spacing: .18em; color: #91c9ff; text-transform: uppercase; }
+        .welcome-panel h2 { max-width: 300px; margin: 18px 0; font-size: clamp(30px, 3vw, 40px); line-height: 1.15; letter-spacing: -.03em; }
+        .welcome-panel p { max-width: 300px; margin: 0; color: #c8def8; line-height: 1.7; font-size: 15px; }
+        .welcome-note { position: relative; z-index: 1; font-size: 13px; color: #c8def8; }
+        .card { width: 100%; border: 0; border-radius: 0; box-shadow: none; padding: 44px 48px; align-self: center; }
+        .brand-tag { margin-bottom: 16px; }
+        .subtext { margin-bottom: 26px; }
+        .submit-btn { padding: 15px 18px; }
+        @media (max-width: 700px) {
+            .login-layout { grid-template-columns: 1fr; max-width: 460px; min-height: 0; }
+            .welcome-panel { padding: 25px 28px; }
+            .welcome-panel h2 { font-size: 25px; margin: 8px 0; max-width: none; }
+            .welcome-panel p { font-size: 13px; line-height: 1.5; max-width: none; }
+            .welcome-note { display: none; }
+            .card { padding: 28px; }
+        }
     </style>
 </head>
 <body>
     <main class="scene">
+        <header class="store-header">
+            <a href="{{ route('home') }}" aria-label="ElectroxTech home"><img src="{{ asset('setting/1797531979_logo.png') }}" alt="ElectroxTech"></a>
+            <a href="{{ route('home') }}">&larr; Back to store</a>
+        </header>
         <div class="workspace-art" aria-hidden="true">
             <div class="panel panel-left"></div>
             <div class="panel panel-right"></div>
             <div class="desk"></div>
         </div>
 
+        <div class="login-layout">
+        <aside class="welcome-panel">
+            <div>
+                <span class="eyebrow">Welcome to ElectroxTech</span>
+                <h2>Everything you need, all in one place.</h2>
+                <p>Sign in to access your account and continue where you left off.</p>
+            </div>
+            <span class="welcome-note">Trusted technology. Made simple.</span>
+        </aside>
         <section class="card">
             <div class="brand-tag">Secure Access</div>
             <h1>Sign in to your account</h1>
@@ -336,6 +389,7 @@
 
             </form>
         </section>
+        </div>
     </main>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>

@@ -6,7 +6,7 @@
   <title>The Heaven Cafe || POS</title>
   <!-- Tailwind + Inter + FontAwesome -->
   <link rel="manifest" href="{{asset('manifest.json')}}">
-  <meta name="theme-color" content="#F97316">
+  <meta name="theme-color" content="#0A1E4D">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -66,6 +66,7 @@
     [class~="hover:bg-[#0f766e]"]:hover, [class~="hover:bg-[#128C7E]"]:hover { background-color: var(--cafe-red) !important; }
     [class~="bg-emerald-50"], [class~="bg-emerald-100"] { background-color: #FFF0E4 !important; }
   </style>
+  <style>{!! file_get_contents(public_path('assets/admin/css/electrox-pos.css')) !!}</style>
 </head>
 <body class="antialiased text-[#431407] bg-orange-50 flex h-screen overflow-hidden">
 

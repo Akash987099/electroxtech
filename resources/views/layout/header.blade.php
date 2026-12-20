@@ -7,7 +7,7 @@
     <script>
         (function() {
             var storedTheme = localStorage.getItem('theme-mode');
-            var theme = storedTheme === 'light' ? 'light' : 'dark';
+            var theme = storedTheme === 'dark' ? 'dark' : 'light';
             document.documentElement.setAttribute('data-theme', theme);
         })();
     </script>
@@ -1734,6 +1734,7 @@
         }
     }
 </style>
+<style>{!! file_get_contents(public_path('assets/admin/css/electrox-admin.css')) !!}</style>
 
 
 <body class="bg-gray-100">

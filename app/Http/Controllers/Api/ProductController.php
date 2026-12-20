@@ -292,12 +292,11 @@ class ProductController extends Controller
 
     public function categoryProducts($name)
     {
+        preg_match('/^([123])-/', $name, $typeMatch);
+        preg_match('/-(\d+)$/', $name, $idMatch);
 
-        preg_match_all('/\d+/', $name, $matches);
-
-        $type = !empty($matches[0]) ? $matches[0][0] : null;
-        $id   = !empty($matches[0]) ? end($matches[0]) : null;
-
+        $type = $typeMatch[1] ?? null;
+        $id = $idMatch[1] ?? null;
         try {
             $products = Product::leftJoin('discounts', 'discounts.id', '=', 'products.discount')
                 ->leftJoin('brands', 'brands.id', '=', 'products.brands');
@@ -309,7 +308,7 @@ class ProductController extends Controller
             } else if ($type == 3) {
                 $products = $products->where('sub_category', $id);
             } else {
-                $products = $products->where('brands', $id);
+                $products = $products->where('products.brands', $id);
             }
 
             $products = $products->select(
@@ -383,7 +382,10 @@ class ProductController extends Controller
 
         $id = !empty($matches[0]) ? end($matches[0]) : null;
 
-        $product = Product::where('id', $id)->select('id', 'name', 'brand_name', 'image', 'price', 'ac_price', 'sku_code as sku', 'hsn_code as hsn', 'tags', 'meta_tag', 'category', 'sub_category', 'stock', 'in_stock', 'similar', 'barcode_base as barcode', 'description', 'short_description')->first();
+        $product = Product::leftJoin('brands', 'brands.id', '=', 'products.brands')
+            ->where('products.id', $id)
+            ->select('products.id', 'products.name', 'brands.name as brand_name', 'products.image', 'products.price', 'products.ac_price', 'products.sku_code as sku', 'products.hsn_code as hsn', 'products.tags', 'products.meta_tag', 'products.category', 'products.sub_category', 'products.stock', 'products.in_stock', 'products.similar', 'products.barcode_base as barcode', 'products.description', 'products.short_description')
+            ->first();
 
         $aplus = $this->aplus($id);
         $variants = $this->variants($id);

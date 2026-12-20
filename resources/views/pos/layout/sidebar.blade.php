@@ -6,10 +6,8 @@
            border-r border-white/40 shadow-sm hidden md:flex flex-col
            py-6 px-3 overflow-y-auto">
     <!-- Logo -->
-    <div class="flex items-center gap-2 px-3 mb-8">
-        <span class="text-xl font-bold text-[#0F172A] tracking-tight">
-            The Heaven <span class="text-[#25D366]">Cafe</span>
-        </span>
+    <div class="pos-brand mb-8">
+        <a href="{{ route('pos.index') }}"><img src="{{ asset(setting('web_name')->image ?? '') }}" alt="ElectroxTech"></a>
     </div>
 
     <!-- Navigation -->
@@ -196,9 +194,7 @@
     <div class="h-[72px] flex items-center justify-between
                 px-5 border-b border-slate-200">
 
-        <span class="text-xl font-bold text-[#0F172A]">
-            The Heaven <span class="text-[#25D366]">Cafe</span>
-        </span>
+        <a href="{{ route('pos.index') }}" class="pos-brand pos-brand-mobile"><img src="{{ asset(setting('web_name')->image ?? '') }}" alt="ElectroxTech"></a>
 
         <button type="button" id="closeMobileMenu"
             class="w-9 h-9 rounded-lg bg-slate-100

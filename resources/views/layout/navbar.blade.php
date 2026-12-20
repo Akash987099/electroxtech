@@ -80,10 +80,15 @@
                 </a>
               </li>
 
-              <li class="nav-item px-2 px-lg-3 d-flex align-items-center">
-                <a href="javascript:;" class="nav-link text-body p-0 topbar-icon-link" title="Settings">
-                  <i class="fa fa-cog fixed-plugin-button-nav cursor-pointer"></i>
+              <li class="nav-item dropdown px-2 px-lg-3 d-flex align-items-center">
+                <a href="#" class="nav-link text-body p-0 topbar-icon-link" id="adminSettingsDropdown" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Settings" title="Settings">
+                  <i class="fa fa-cog" aria-hidden="true"></i>
                 </a>
+                <ul class="dropdown-menu dropdown-menu-end px-2 py-2" aria-labelledby="adminSettingsDropdown">
+                  <li><a class="dropdown-item border-radius-md" href="{{ route('run.cron') }}">Run Cron</a></li>
+                  <li><a class="dropdown-item border-radius-md" href="{{ route('wallets') }}">Wallet Records</a></li>
+                  <li><a class="dropdown-item border-radius-md" href="{{ route('stocks') }}">Stock Review</a></li>
+                </ul>
               </li>
 
               <li class="nav-item dropdown d-flex align-items-center">

@@ -164,18 +164,6 @@
 </style>
 
 <div class="container-fluid py-4 dashboard-page">
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-        <div>
-            <h4 class="mb-1">Dashboard</h4>
-            <p class="text-sm text-secondary mb-0">Business overview for {{ $periodLabel ?? '' }}</p>
-        </div>
-        <div class="d-flex gap-2">
-            <a href="{{ route('run.cron') }}" class="btn btn-primary btn-sm mb-0">Run Cron</a>
-            <a href="{{ route('wallets') }}" class="btn btn-outline-primary btn-sm mb-0">Wallet Records</a>
-            <a href="{{ route('stocks') }}" class="btn btn-outline-danger btn-sm mb-0">Stock Review</a>
-        </div>
-    </div>
-
     <form method="GET" action="{{ route('index') }}" class="card dashboard-card mb-4">
         <div class="card-body p-3">
             <div class="row g-3 align-items-end">
@@ -198,8 +186,8 @@
                             <div class="stat-value">{{ $formatInr($totalCombinedSales ?? 0) }}</div>
                             <p class="stat-meta">Website + completed POS payments</p>
                         </div>
-                        <span class="dashboard-kpi-icon bg-gradient-success">
-                            <i class="ni ni-chart-bar-32"></i>
+                        <span class="dashboard-kpi-icon">
+                            <i class="fas fa-chart-line"></i>
                         </span>
                     </div>
                     <p class="text-sm text-secondary mb-0">Today: {{ $formatInr($todayCombinedSales ?? 0) }}</p>
@@ -215,8 +203,8 @@
                             <div class="stat-value">{{ $totalCombinedOrders ?? 0 }}</div>
                             <p class="stat-meta">Website + POS orders</p>
                         </div>
-                        <span class="dashboard-kpi-icon bg-gradient-info">
-                            <i class="ni ni-cart"></i>
+                        <span class="dashboard-kpi-icon">
+                            <i class="fas fa-cart-shopping"></i>
                         </span>
                     </div>
                     <p class="text-sm text-secondary mb-0">Today: {{ $todayCombinedOrders ?? 0 }} | Avg/day: {{ $averageDailyOrders ?? 0 }}</p>
@@ -232,8 +220,8 @@
                             <div class="stat-value">{{ $totalUsers ?? 0 }}</div>
                             <p class="stat-meta">{{ $todayUsers ?? 0 }} new users today</p>
                         </div>
-                        <span class="dashboard-kpi-icon bg-gradient-primary">
-                            <i class="ni ni-single-02"></i>
+                        <span class="dashboard-kpi-icon">
+                            <i class="fas fa-users"></i>
                         </span>
                     </div>
                     <p class="text-sm text-secondary mb-0">Today: {{ $todayUsers ?? 0 }} new registrations</p>
@@ -249,8 +237,8 @@
                             <div class="stat-value">{{ $stockHealth ?? 0 }}%</div>
                             <p class="stat-meta">{{ $outOfStockProducts ?? 0 }} products need attention</p>
                         </div>
-                        <span class="dashboard-kpi-icon bg-gradient-danger">
-                            <i class="ni ni-box-2"></i>
+                        <span class="dashboard-kpi-icon">
+                            <i class="fas fa-box"></i>
                         </span>
                     </div>
                     <p class="text-sm text-secondary mb-0">{{ $totalProducts ?? 0 }} products across {{ $totalCategories ?? 0 }} categories</p>
@@ -609,7 +597,7 @@
                         <h5 class="mb-1">Low Stock Products</h5>
                         <p class="text-sm text-secondary mb-0">Products with the lowest available stock</p>
                     </div>
-                    <a href="{{ route('stocks') }}" class="btn btn-outline-danger btn-sm mb-0">View All</a>
+                    <a href="{{ route('stocks') }}" class="btn btn-outline-primary btn-sm mb-0">View All</a>
                 </div>
                 <div class="card-body p-0 pt-3">
                     <div class="table-responsive">
@@ -745,7 +733,7 @@
               datasets: [{
                   label: 'Combined Revenue',
                   data: {!! json_encode($salesValues ?? []) !!},
-                  borderColor: '#2563eb',
+                  borderColor: '#0D6EFD',
                   backgroundColor: lineGradient,
                   fill: true,
                   tension: 0.35,
@@ -756,7 +744,7 @@
               }, {
                   label: 'Website Revenue',
                   data: {!! json_encode($websiteSalesValues ?? []) !!},
-                  borderColor: '#10b981',
+                  borderColor: '#0A1E4D',
                   backgroundColor: 'transparent',
                   fill: false,
                   tension: 0.35,
@@ -764,20 +752,20 @@
                   borderDash: [5, 4],
                   pointRadius: 3,
                   pointHoverRadius: 5,
-                  pointBackgroundColor: '#10b981',
+                  pointBackgroundColor: '#0A1E4D',
                   pointBorderColor: '#ffffff',
                   pointBorderWidth: 2
               }, {
                   label: 'POS Revenue',
                   data: {!! json_encode($posSalesValues ?? []) !!},
-                  borderColor: '#f97316',
+                  borderColor: '#2563EB',
                   backgroundColor: 'transparent',
                   fill: false,
                   tension: 0.35,
                   borderWidth: 2,
                   pointRadius: 6,
                   pointHoverRadius: 8,
-                  pointBackgroundColor: '#f97316',
+                  pointBackgroundColor: '#2563EB',
                   pointBorderColor: '#ffffff',
                   pointBorderWidth: 3
               }]
@@ -832,14 +820,14 @@
               datasets: [{
                   label: 'Website Orders',
                   data: {!! json_encode($websiteOrdersValues ?? []) !!},
-                  backgroundColor: '#10b981',
+                  backgroundColor: '#0A1E4D',
                   borderRadius: 8,
                   borderSkipped: false,
                   maxBarThickness: 30
               }, {
                   label: 'POS Orders',
                   data: {!! json_encode($posOrdersValues ?? []) !!},
-                  backgroundColor: '#f97316',
+                  backgroundColor: '#0D6EFD',
                   borderRadius: 8,
                   borderSkipped: false,
                   maxBarThickness: 30

@@ -42,7 +42,7 @@
         }
 
         document.addEventListener('DOMContentLoaded', function() {
-            applyTheme(localStorage.getItem(storageKey) || 'dark');
+            applyTheme(localStorage.getItem(storageKey) || 'light');
 
             const toggleButtons = document.querySelectorAll('[data-theme-toggle]');
             if (!toggleButtons.length) {

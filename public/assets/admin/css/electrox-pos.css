@@ -1,0 +1,25 @@
+:root { --cafe-orange: #0D6EFD; --cafe-orange-dark: #0A1E4D; --cafe-red: #095bd4; --cafe-cream: #F8FAFF; --cafe-ink: #0A1E4D; }
+body { background: #F8FAFF !important; color: #1F2937; }
+.pos-sidebar, .pos-mobile-sidebar { background: #0A1E4D !important; border-color: #0A1E4D !important; box-shadow: 4px 0 24px rgba(10,30,77,.1); }
+.pos-sidebar { backdrop-filter: none; -webkit-backdrop-filter: none; }
+.pos-brand { display: flex; align-items: center; min-height: 56px; padding: 8px 12px; background: #fff; border-radius: 10px; }
+.pos-brand img { display: block; width: 160px; max-width: 100%; max-height: 42px; object-fit: contain; }
+.pos-brand-mobile { min-height: 48px; padding: 6px 10px; }
+.pos-brand-mobile img { width: 145px; }
+.pos-sidebar .sidebar-link, .pos-mobile-sidebar .sidebar-link { color: #d1def2 !important; }
+.pos-sidebar .sidebar-link:hover, .pos-mobile-sidebar .sidebar-link:hover { background: rgba(255,255,255,.09) !important; color: #fff !important; }
+.pos-sidebar .sidebar-link.active, .pos-mobile-sidebar .sidebar-link.active { background: #0D6EFD !important; color: #fff !important; }
+.pos-sidebar .border-slate-100, .pos-mobile-sidebar .border-slate-100, .pos-mobile-sidebar .border-slate-200 { border-color: rgba(255,255,255,.14) !important; }
+.pos-topbar { background: #fff !important; border-bottom: 1px solid #e2eaf5 !important; box-shadow: 0 2px 14px rgba(10,30,77,.04); }
+.gradient-primary { background: #0D6EFD !important; }
+[class~="bg-orange-600"], [class~="bg-orange-500"] { background-color: #0D6EFD !important; }
+[class~="hover:bg-orange-700"]:hover, [class~="hover:bg-orange-600"]:hover { background-color: #095bd4 !important; }
+[class~="text-orange-500"], [class~="text-orange-600"], [class~="text-orange-700"] { color: #0D6EFD !important; }
+[class~="bg-orange-50"], [class~="bg-orange-100"], [class~="bg-emerald-50"], [class~="bg-emerald-100"] { background-color: #EAF4FF !important; }
+[class~="border-orange-100"], [class~="border-orange-200"] { border-color: #dbe8f8 !important; }
+[class~="focus:border-orange-500"]:focus { border-color: #0D6EFD !important; }
+#salesMetrics > div, #orderSummary > div { border-color: #e2eaf5 !important; box-shadow: 0 8px 24px rgba(10,30,77,.045); }
+#salesMetrics span[class*="rounded-xl"], #orderSummary div[class*="rounded-xl"][class*="items-center"] { background: #EAF4FF !important; color: #0D6EFD !important; }
+main > .bg-slate-50 { background: #F8FAFF !important; }
+input:focus, select:focus, textarea:focus { border-color: #0D6EFD; }
+@media print { .pos-sidebar, .pos-mobile-sidebar { display: none !important; } }

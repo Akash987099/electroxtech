@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Address;
+use App\Services\DeliveryQuote;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 
@@ -19,6 +20,7 @@ class AddressController extends Controller
 
     public function addAddress(Request $request)
     {
+        $this->normalizeCoordinates($request);
         $validator = Validator::make($request->all(), [
             'country'      => 'nullable|string',
             'state'        => 'nullable|string',
@@ -29,18 +31,18 @@ class AddressController extends Controller
             'address'      => 'required|string',
 
             // FIXED
-            'person'       => 'required|string',
+            'receiverPerson' => 'required|string',
 
             'landmark'     => 'nullable|string',
-            'contact'      => 'nullable|digits_between:10,12',
+            'receiverContact' => 'nullable|digits_between:10,12',
             'is_default'   => 'required|boolean',
 
             // FIXED lowercase
             'address_type' => 'required|in:Home,Work,Other',
 
             // FIXED numeric
-            'lat'          => 'nullable|numeric',
-            'lng'          => 'nullable|numeric',
+            'latitude'     => 'nullable|numeric|between:-90,90',
+            'longitude'    => 'nullable|numeric|between:-180,180',
         ]);
 
 
@@ -63,31 +65,35 @@ class AddressController extends Controller
         $distance = 0;
         $time = '0 min';
 
-        if ($request->lat && $request->lng) {
-
-            $result = $this->getDistanceTime($request->lat, $request->lng);
-
-            $distance = $result['distance'];
-            $time = $result['time'];
+        if ($request->latitude !== null && $request->longitude !== null) {
+            $result = app(DeliveryQuote::class)->forAddress(new Address([
+                'lat' => $request->latitude,
+                'lng' => $request->longitude,
+            ]));
+            if ($result) {
+                $distance = $result['distance'];
+                $time = $result['time'];
+            }
         }
 
         $address = Address::create([
             'user_id'    => $user_id,
             'country'    => $request->country,
+            // 'name'    => $request->name,
             'state'      => $request->state,
             'district'   => $request->district,
             'tehsil'     => $request->tehsil,
             'block'      => $request->block,
             'village'    => $request->village,
             'address'    => $request->address,
-            'person'     => $request->person,
-            'contact'    => $request->contact,
+            'person'     => $request->receiverPerson,
+            'contact'    => $request->receiverContact,
             'landmark'    => $request->landmark,
             'is_default' => $request->is_default,
             'distance'   => $distance,
             'time'       => $time,
-            'lat'        => $request->lat,
-            'lng'        => $request->lng,
+            'lat'        => $request->latitude,
+            'lng'        => $request->longitude,
             'address_type' => $request->address_type,
             'street'      => $request->street,
         ]);
@@ -95,7 +101,7 @@ class AddressController extends Controller
         return response()->json([
             'status'  => true,
             'message' => 'Address added successfully',
-            'data'    => $address,
+            'data'    => $this->addressResponse($address),
         ], 200);
     }
 
@@ -143,22 +149,35 @@ class AddressController extends Controller
 
     public function updateAddress(Request $request)
     {
-        $id = $request->id;
+        $this->normalizeCoordinates($request);
+        // The storefront uses receiverPerson/receiverContact and latitude/longitude.
+        // Keep accepting person/contact and lat/lng for existing clients.
+        foreach ([
+            'receiverPerson' => 'person',
+            'receiverContact' => 'contact',
+        ] as $alias => $field) {
+            if ($request->exists($alias)) {
+                $request->merge([$field => $request->input($alias)]);
+            }
+        }
 
         $validator = Validator::make($request->all(), [
-            'id'          => 'required|integer',
-            // 'user_id'     => 'required|integer',
-            'country'     => 'nullable|string',
-            'state'       => 'nullable|string',
-            'district'    => 'nullable|string',
-            'tehsil'      => 'nullable|string',
-            'block'       => 'nullable|string',
-            'village'     => 'nullable|string',
-            'address'     => 'required|string',
-            'person'      => 'nullable|string',
-            'landmark'      => 'nullable|string',
-            'contact'     => 'nullable|digits_between:10,12',
-            'is_default'  => 'required|boolean',
+            'id' => 'required|integer',
+            'country' => 'sometimes|nullable|string',
+            'state' => 'sometimes|nullable|string',
+            'district' => 'sometimes|nullable|string',
+            'tehsil' => 'sometimes|nullable|string',
+            'block' => 'sometimes|nullable|string',
+            'village' => 'sometimes|nullable|string',
+            'address' => 'sometimes|required|string',
+            'person' => 'sometimes|required|string',
+            'landmark' => 'sometimes|nullable|string',
+            'contact' => 'sometimes|nullable|digits_between:10,12',
+            'is_default' => 'sometimes|required|boolean',
+            'address_type' => 'sometimes|required|in:Home,Work,Other',
+            'street' => 'sometimes|nullable|string',
+            'latitude' => 'sometimes|nullable|numeric|between:-90,90',
+            'longitude' => 'sometimes|nullable|numeric|between:-180,180',
         ]);
 
         if ($validator->fails()) {
@@ -171,7 +190,7 @@ class AddressController extends Controller
 
         $user_id = auth()->id();
 
-        $address = Address::where('id', $id)
+        $address = Address::where('id', $request->id)
             ->where('user_id', $user_id)
             ->first();
 
@@ -182,48 +201,61 @@ class AddressController extends Controller
             ], 404);
         }
 
-        if ($request->is_default == 1) {
-            Address::where('user_id', $user_id)
-                ->where('id', '!=', $id)
-                ->update(['is_default' => 0]);
+        $data = $validator->validated();
+        unset($data['id']);
+
+        // The database columns are lat/lng; the API accepts latitude/longitude.
+        if (array_key_exists('latitude', $data)) {
+            $data['lat'] = $data['latitude'];
+            unset($data['latitude']);
+        }
+        if (array_key_exists('longitude', $data)) {
+            $data['lng'] = $data['longitude'];
+            unset($data['longitude']);
         }
 
-        $distance = 0;
-        $time = '0 min';
-
-        if ($request->lat && $request->lng) {
-
-            $result = $this->getDistanceTime($request->lat, $request->lng);
-
-            $distance = $result['distance'];
-            $time = $result['time'];
+        if (array_key_exists('lat', $data) || array_key_exists('lng', $data)) {
+            $lat = array_key_exists('lat', $data) ? $data['lat'] : $address->lat;
+            $lng = array_key_exists('lng', $data) ? $data['lng'] : $address->lng;
+            $result = $lat !== null && $lng !== null
+                ? app(DeliveryQuote::class)->forAddress(new Address(['lat' => $lat, 'lng' => $lng]))
+                : null;
+            $data['distance'] = $result['distance'] ?? 0;
+            $data['time'] = $result['time'] ?? '0 min';
         }
 
-        $address->update([
-            'country'    => $request->country,
-            'state'      => $request->state,
-            'district'   => $request->district,
-            'tehsil'     => $request->tehsil,
-            'block'      => $request->block,
-            'village'    => $request->village,
-            'address'    => $request->address,
-            'person'     => $request->person,
-            'contact'    => $request->contact,
-            'landmark'    => $request->landmark,
-            'is_default' => $request->is_default,
-            'distance'   => $distance,
-            'time'       => $time,
-            'lat'        => $request->lat,
-            'lng'        => $request->lng,
-            'street'     => $request->street,
-            'address_type' => $request->address_type,
-        ]);
+        DB::transaction(function () use ($address, $data, $user_id) {
+            if (isset($data['is_default']) && (int) $data['is_default'] === 1) {
+                Address::where('user_id', $user_id)
+                    ->where('id', '!=', $address->id)
+                    ->update(['is_default' => 0]);
+            }
+            $address->update($data);
+        });
 
         return response()->json([
             'status'  => true,
             'message' => 'Address updated successfully',
-            'data'    => $address,
+            'data'    => $this->addressResponse($address),
         ], 200);
+    }
+
+    private function normalizeCoordinates(Request $request): void
+    {
+        foreach (['lat' => 'latitude', 'lng' => 'longitude'] as $legacy => $field) {
+            if (!$request->exists($field) && $request->exists($legacy)) {
+                $request->merge([$field => $request->input($legacy)]);
+            }
+        }
+    }
+
+    private function addressResponse(Address $address): array
+    {
+        $data = $address->toArray();
+        $data['latitude'] = $address->lat;
+        $data['longitude'] = $address->lng;
+
+        return $data;
     }
 
     public function deleteAddress(Request $request)
@@ -289,7 +321,9 @@ class AddressController extends Controller
         return response()->json([
             'status' => true,
             'message' => 'Success!',
-            'data'   => $address
+            'data'   => $address->map(function (Address $item) {
+                return $this->addressResponse($item);
+            })
         ]);
     }
 
@@ -328,7 +362,7 @@ class AddressController extends Controller
         return response()->json([
             'status'  => true,
             'message' => 'Default address changed successfully',
-            'data'    => $address
+            'data'    => $this->addressResponse($address)
         ], 200);
     }
 }

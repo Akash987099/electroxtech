@@ -8,6 +8,7 @@ use App\Models\Cart;
 use App\Models\Product;
 use App\Models\Address;
 use App\Models\Discount;
+use App\Services\DeliveryQuote;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 
@@ -27,6 +28,8 @@ class CartController extends Controller
         $user_id = auth()->id();
 
         $address = $this->address->where('user_id', $user_id)->where('is_default', 1)->first();
+        $deliveryQuoteService = app(DeliveryQuote::class);
+        $deliveryQuote = $address ? $deliveryQuoteService->forAddress($address) : null;
 
         $carts = $this->cart
             ->join('products', 'carts.product_id', 'products.id')
@@ -49,6 +52,10 @@ class CartController extends Controller
         $total = $carts->sum('qty');
         $price = $carts->sum('price');
         $discount = $carts->sum('discount');
+        $handlingFee = setting('handlink_fee')->description ?? null;
+        $handlingFee = is_numeric($handlingFee) && is_finite((float) $handlingFee)
+            ? (float) $handlingFee
+            : 0;
 
 
         $carts->each(function ($product) {
@@ -59,10 +66,12 @@ class CartController extends Controller
             'status' => true,
             'message' => 'Success!',
             'total_qty' => $total,
-            'totalPrice' => $price,
-            'distance' => $address ? $address->distance : 0,
-            'time' => $address ? $address->time : 0,
-            'delhivery_charge' => number_format($address ? ($address->distance * 5) : 0, 2),
+            'totalPrice' => $price + $handlingFee,
+            'handling_fee' => $handlingFee,
+            'distance' => $deliveryQuote['distance'] ?? null,
+            'time' => $deliveryQuote['time'] ?? null,
+            'delhivery_charge' => $deliveryQuote ? number_format($deliveryQuote['charge'], 2, '.', '') : null,
+            'delivery_message' => !$address ? 'Please select a default delivery address.' : ($deliveryQuote ? null : $deliveryQuoteService->unavailableReason($address)),
             'discount' => $discount,
             'data' => $carts
         ]);

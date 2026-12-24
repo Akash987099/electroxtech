@@ -20,6 +20,10 @@ use Illuminate\Support\Facades\DB;
 use App\Models\Varient;
 use App\Models\VarientValue;
 use App\Models\Combo;
+use App\Models\Cart;
+use App\Models\Wishlist;
+use Illuminate\Support\Collection;
+use Tymon\JWTAuth\Exceptions\JWTException;
 
 class ProductController extends Controller
 {
@@ -43,7 +47,6 @@ class ProductController extends Controller
                             'products.short_description',
                             'products.summer_id',
                             'products.slug',
-                            'products.slug',
                             'products.type',
                             'products.type_value',
                             'products.category',
@@ -60,6 +63,10 @@ class ProductController extends Controller
                 ->where('status', 1)
                 ->orderBy('position', 'Asc')
                 ->get();
+
+            $this->attachCartQuantities($data->flatMap(function ($summer) {
+                return $summer->products;
+            }));
 
             $data->each(function ($summer) {
                 $summer->url = '1' . '-' . Str::slug($summer->name) . '-' . $summer->id;
@@ -127,8 +134,11 @@ class ProductController extends Controller
                 )
                 ->orderByRaw($this->discountOrderSql())
                 ->orderBy('products.id', 'desc')
-                ->get();
+                ->simplePaginate(config('constants.pagination_limit', 100));
 
+            $pagination = $products;
+            $products = $pagination->getCollection();
+            $this->attachCartQuantities($products);
             $products->each(function ($product) {
                 $product->url = Str::slug($product->name) . '-' . $product->id;
                 // unset($product->id);
@@ -160,7 +170,8 @@ class ProductController extends Controller
             return response()->json([
                 'status' => true,
                 'categories' => $categories,
-                'data'   => $products
+                'data'   => $products,
+                'has_more' => $pagination->hasMorePages()
             ], 200);
         } catch (\Exception $e) {
             return response()->json([
@@ -246,8 +257,11 @@ class ProductController extends Controller
                 )
                 ->orderByRaw($this->discountOrderSql())
                 ->orderBy('products.id', 'desc')
-                ->get();
+                ->simplePaginate(config('constants.pagination_limit', 100));
 
+            $pagination = $products;
+            $products = $pagination->getCollection();
+            $this->attachCartQuantities($products);
             $products->each(function ($product) {
                 $product->url = Str::slug($product->name) . '-' . $product->id;
                 // unset($product->id);
@@ -279,7 +293,8 @@ class ProductController extends Controller
             return response()->json([
                 'status' => true,
                 'categories' => $categories,
-                'data'   => $products
+                'data'   => $products,
+                'has_more' => $pagination->hasMorePages()
             ], 200);
         } catch (\Exception $e) {
             return response()->json([
@@ -331,8 +346,11 @@ class ProductController extends Controller
             )
                 ->orderByRaw($this->discountOrderSql())
                 ->orderBy('products.id', 'desc')
-                ->get();
+                ->simplePaginate(config('constants.pagination_limit', 100));
 
+            $pagination = $products;
+            $products = $pagination->getCollection();
+            $this->attachCartQuantities($products);
             $products->each(function ($product) {
                 $product->url = Str::slug($product->name) . '-' . $product->id;
                 // unset($product->id);
@@ -364,7 +382,8 @@ class ProductController extends Controller
             return response()->json([
                 'status' => true,
                 'categories' => $categories,
-                'data'   => $products
+                'data'   => $products,
+                'has_more' => $pagination->hasMorePages()
             ], 200);
         } catch (\Exception $e) {
             return response()->json([
@@ -404,6 +423,9 @@ class ProductController extends Controller
         } else {
             $similarProducts = $this->similarProducts($similar, $id);
         }
+
+        $enrichedProducts = $this->attachCartQuantities(collect([$product])->concat($similarProducts));
+        $similarProducts = $enrichedProducts->skip(1)->values();
 
         $category = Category::find($product->category);
         $product->category = $category ? Str::slug($category->name) : null;
@@ -575,6 +597,9 @@ class ProductController extends Controller
                         $categoryQuery->whereIn('category.id', [$category->id]);
                     });
             })
+            ->whereHas('products', function ($query) {
+                $query->where('status', 'active');
+            })
             ->select('id', 'name', 'image')
             ->withCount(['products' => function ($q) {
                 $q->where('status', 'active');
@@ -721,6 +746,66 @@ class ProductController extends Controller
             ->orderBy('products.id', 'desc');
     }
 
+    /** Add cart, wishlist and review data in batches without changing stock data. */
+    private function attachCartQuantities(Collection $products): Collection
+    {
+        try {
+            $userId = auth('api')->id();
+        } catch (JWTException $e) {
+            $userId = null;
+        }
+
+        $productIds = $products->map(function ($product) {
+            return data_get($product, 'id');
+        })->filter()->unique()->values();
+
+        $quantities = $userId && $productIds->isNotEmpty()
+            ? Cart::where('user_id', $userId)
+                ->whereNull('order_id')
+                ->whereIn('product_id', $productIds)
+                ->selectRaw('product_id, SUM(qty) as cart_qty')
+                ->groupBy('product_id')
+                ->pluck('cart_qty', 'product_id')
+            : collect();
+
+        $wishlistIds = $userId && $productIds->isNotEmpty()
+            ? Wishlist::where('user_id', $userId)
+                ->whereIn('product_id', $productIds)
+                ->pluck('product_id')
+                ->flip()
+            : collect();
+
+        $ratings = $productIds->isNotEmpty()
+            ? Review::whereIn('product_id', $productIds)
+                ->selectRaw('product_id, AVG(rating) as average_rating, COUNT(*) as review_count, COUNT(DISTINCT user_id) as rating_users_count')
+                ->groupBy('product_id')
+                ->get()
+                ->keyBy('product_id')
+            : collect();
+
+        return $products->transform(function ($product) use ($quantities, $wishlistIds, $ratings) {
+            $productId = data_get($product, 'id');
+            $qty = (int) $quantities->get($productId, 0);
+            $rating = $ratings->get($productId);
+            $fields = [
+                'cart_qty' => $qty,
+                'is_in_cart' => $qty > 0,
+                'is_in_wishlist' => $wishlistIds->has($productId),
+                'rating' => $rating ? round(max(0, min(5, (float) $rating->average_rating)), 1) : 0,
+                'review_count' => $rating ? (int) $rating->review_count : 0,
+                'rating_users_count' => $rating ? (int) $rating->rating_users_count : 0,
+            ];
+            if (is_array($product)) {
+                $product = array_merge($product, $fields);
+            } else {
+                foreach ($fields as $key => $value) {
+                    $product->{$key} = $value;
+                }
+            }
+            return $product;
+        });
+    }
+
     private function discountOrderSql(): string
     {
         return 'CASE WHEN products.ac_price > 0 AND products.ac_price >= products.price THEN ((products.ac_price - products.price) / products.ac_price) ELSE 0 END DESC';
@@ -760,6 +845,7 @@ class ProductController extends Controller
                 ->limit(10) // 🔥 important for live search
                 ->get();
 
+            $this->attachCartQuantities($products);
             $products->each(function ($product) {
                 $product->url = Str::slug($product->name) . '-' . $product->id;
                 unset($product->id);

@@ -23,6 +23,7 @@ use App\Models\UserCard;
 use App\Models\CardType;
 use App\Models\Notification;
 use App\Models\Status;
+use App\Services\DeliveryQuote;
 
 class OrderController extends Controller
 {
@@ -120,9 +121,18 @@ class OrderController extends Controller
                 ], 400);
             }
             
-            $delhivery_charge = number_format($address ? ($address->distance * 5) : 0, 2);
-            $time = $address ? $address->time : 0;
-            $distance = $address ? $address->distance : 0;
+            $deliveryQuoteService = app(DeliveryQuote::class);
+            $quote = $deliveryQuoteService->forAddress($address);
+            if (!$quote) {
+                return response()->json([
+                    'status' => false,
+                    'message' => $deliveryQuoteService->unavailableReason($address) ?? 'Delivery charge is unavailable. Please try again.',
+                ], 422);
+            }
+
+            $delhivery_charge = $quote['charge'];
+            $time = $quote['time'];
+            $distance = $quote['distance'];
 
         }else{
             $address = 0;
@@ -158,9 +168,19 @@ class OrderController extends Controller
                         throw new \Exception("Insufficient stock for {$cart->product->name}");
                     }
 
-                    $totalAmount += $cart->price;
-                    $totalDiscount += $cart->discount;
+                    if (!is_numeric($cart->price) || !is_finite((float) $cart->price)
+                        || ($cart->discount !== null && (!is_numeric($cart->discount) || !is_finite((float) $cart->discount)))) {
+                        throw new \Exception("Invalid price or discount for {$cart->product->name}. Please update your cart.");
+                    }
+
+                    $totalAmount += (float) $cart->price;
+                    $totalDiscount += (float) ($cart->discount ?? 0);
                 }
+
+                $handlingFee = setting('handlink_fee')->description ?? null;
+                $totalAmount += is_numeric($handlingFee) && is_finite((float) $handlingFee)
+                    ? (float) $handlingFee
+                    : 0;
 
                 $finalAmount = $totalAmount - $totalDiscount + ($request->order_type == 'delivery' ? $delhivery_charge : 0);
 
@@ -242,7 +262,7 @@ class OrderController extends Controller
                     'payment_method' => $request->payment_method ?? 'cod',
                     'status' => 'Confirm Order',
                     'description' => $request->description ?? null,
-                    // 'payment_status' => $request->payment_method == 'cod' ? 'pending' : 'paid',
+                    'payment_type' => $request->payment_method == 'cod' ? 'online' : 'online',
                     'payment_status' => in_array($request->payment_method, ['cod', 'Razorpay']) ? 'pending' : 'paid',
                 ]);
 
@@ -279,7 +299,7 @@ class OrderController extends Controller
                         'qty' => $cart->qty,
                         'price' => $cart->price,
                         'discount' => $cart->discount,
-                        'final_price' => $cart->price - $cart->discount,
+                        'final_price' => (float) $cart->price - (float) ($cart->discount ?? 0),
                     ]);
 
                     $cart->product->decrement('stock', $cart->qty);

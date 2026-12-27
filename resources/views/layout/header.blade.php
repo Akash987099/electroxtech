@@ -1767,27 +1767,13 @@
                 </li>
 
                 <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('users.*', 'client.*', 'plateform.*', 'table.*', 'points.*', 'payment_method.*', 'card_type.*', 'courier.*') ? '' : 'collapsed' }}"
-                        data-bs-toggle="collapse" href="#sidebarManagement" role="button"
-                        aria-expanded="{{ request()->routeIs('users.*', 'client.*', 'plateform.*', 'table.*', 'points.*', 'payment_method.*', 'card_type.*', 'courier.*') ? 'true' : 'false' }}"
-                        aria-controls="sidebarManagement">
+                    <a class="nav-link {{ request()->routeIs('users.*') ? 'active' : '' }}" href="{{ route('users.index') }}">
                         <div
                             class="icon icon-shape icon-sm shadow border-radius-md bg-white text-center me-2 d-flex align-items-center justify-content-center">
-                            <i class="fas fa-layer-group text-dark"></i>
+                            <i class="fas fa-users text-dark"></i>
                         </div>
-                        <span class="nav-link-text ms-1">Management</span>
+                        <span class="nav-link-text ms-1">Customers</span>
                     </a>
-                    <div class="collapse {{ request()->routeIs('users.*', 'client.*', 'plateform.*', 'table.*', 'points.*', 'payment_method.*', 'card_type.*', 'courier.*') ? 'show' : '' }}"
-                        id="sidebarManagement">
-                        <div class="side-submenu">
-                            <a class="nav-link {{ request()->routeIs('users.*') ? 'active' : '' }}"
-                                href="{{ route('users.index') }}"><i class="fas fa-users"></i>Users</a>
-                            <a class="nav-link {{ request()->routeIs('points.*') ? 'active' : '' }}"
-                                href="{{ route('points.index') }}"><i class="fas fa-list"></i>Points</a>
-                            <a class="nav-link {{ request()->routeIs('payment_method.*') ? 'active' : '' }}"
-                                href="{{ route('payment_method.index') }}"><i class="fas fa-credit-card"></i>Payment Method</a>
-                        </div>
-                    </div>
                 </li>
 
                 <li class="nav-item">
@@ -1805,12 +1791,12 @@
                             <a class="nav-link {{ request()->routeIs('category.*') ? 'active' : '' }}" href="{{ route('category.index') }}"><i class="fas fa-list"></i>Category</a>
                             <a class="nav-link {{ request()->routeIs('sub_category.*') ? 'active' : '' }}" href="{{ route('sub_category.index') }}"><i class="fas fa-list-ul"></i>Sub Category</a>
                             <a class="nav-link {{ request()->routeIs('brand.*') ? 'active' : '' }}" href="{{ route('brand.index') }}"><i class="fas fa-tags"></i>Brands</a>
-                            <a class="nav-link {{ request()->routeIs('type.*') ? 'active' : '' }}" href="{{ route('type.index') }}"><i class="fas fa-tag"></i>Type</a>
+                            {{-- <a class="nav-link {{ request()->routeIs('type.*') ? 'active' : '' }}" href="{{ route('type.index') }}"><i class="fas fa-tag"></i>Type</a>
                             <a class="nav-link {{ request()->routeIs('attribute.*') ? 'active' : '' }}" href="{{ route('attribute.index') }}"><i class="fas fa-sliders"></i>Attributes</a>
-                            <a class="nav-link {{ request()->routeIs('attribute_value.*') ? 'active' : '' }}" href="{{ route('attribute_value.index') }}"><i class="fas fa-list-check"></i>Attribute Values</a>
+                            <a class="nav-link {{ request()->routeIs('attribute_value.*') ? 'active' : '' }}" href="{{ route('attribute_value.index') }}"><i class="fas fa-list-check"></i>Attribute Values</a> --}}
                             <a class="nav-link {{ request()->routeIs('product.*') && !request()->routeIs('product.barcode', 'product.barcode_print') ? 'active' : '' }}" href="{{ route('product.index') }}"><i class="fas fa-box-open"></i>Products</a>
                             <a class="nav-link {{ request()->routeIs('product.barcode', 'product.barcode_print') ? 'active' : '' }}" href="{{ route('product.barcode') }}"><i class="fas fa-barcode"></i>Product Barcodes</a>
-                            <a class="nav-link {{ request()->routeIs('combo.*') ? 'active' : '' }}" href="{{ route('combo.index') }}"><i class="fas fa-boxes-packing"></i>Combo Products</a>
+                            {{-- <a class="nav-link {{ request()->routeIs('combo.*') ? 'active' : '' }}" href="{{ route('combo.index') }}"><i class="fas fa-boxes-packing"></i>Combo Products</a> --}}
                             <a class="nav-link {{ request()->routeIs('store.*') ? 'active' : '' }}" href="{{ route('store.index') }}"><i class="fas fa-store"></i>Stores</a>
                             <a class="nav-link {{ request()->routeIs('discount.*') ? 'active' : '' }}" href="{{ route('discount.index') }}"><i class="fas fa-percent"></i>Discounts</a>
                             <a class="nav-link {{ request()->routeIs('offer.*') ? 'active' : '' }}" href="{{ route('offer.index') }}"><i class="fas fa-tags"></i>Offers</a>
@@ -1820,9 +1806,9 @@
                 </li>
 
                 <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('role.*') || request()->routeIs('status.*') || request()->routeIs('country.*') || request()->routeIs('state.*') || request()->routeIs('district.*') || request()->routeIs('tehsil.*') || request()->routeIs('block.*') || request()->routeIs('village.*') || request()->routeIs('party_master.*') || request()->routeIs('party_bookings.*') ? '' : 'collapsed' }}"
+                    <a class="nav-link {{ request()->routeIs('role.*') || request()->routeIs('status.*') || request()->routeIs('country.*') || request()->routeIs('state.*') || request()->routeIs('district.*') || request()->routeIs('tehsil.*') || request()->routeIs('block.*') || request()->routeIs('village.*') || request()->routeIs('party_master.*') || request()->routeIs('party_bookings.*') || request()->routeIs('payment_method.*') ? '' : 'collapsed' }}"
                         data-bs-toggle="collapse" href="#sidebarMaster" role="button"
-                        aria-expanded="{{ request()->routeIs('role.*') || request()->routeIs('status.*') || request()->routeIs('country.*') || request()->routeIs('state.*') || request()->routeIs('district.*') || request()->routeIs('tehsil.*') || request()->routeIs('block.*') || request()->routeIs('village.*') || request()->routeIs('party_master.*') || request()->routeIs('party_bookings.*') ? 'true' : 'false' }}"
+                        aria-expanded="{{ request()->routeIs('role.*') || request()->routeIs('status.*') || request()->routeIs('country.*') || request()->routeIs('state.*') || request()->routeIs('district.*') || request()->routeIs('tehsil.*') || request()->routeIs('block.*') || request()->routeIs('village.*') || request()->routeIs('party_master.*') || request()->routeIs('party_bookings.*') || request()->routeIs('payment_method.*') ? 'true' : 'false' }}"
                         aria-controls="sidebarMaster">
                         <div
                             class="icon icon-shape icon-sm shadow border-radius-md bg-white text-center me-2 d-flex align-items-center justify-content-center">
@@ -1830,14 +1816,14 @@
                         </div>
                         <span class="nav-link-text ms-1">Master</span>
                     </a>
-                    <div class="collapse {{ request()->routeIs('role.*') || request()->routeIs('status.*') || request()->routeIs('country.*') || request()->routeIs('state.*') || request()->routeIs('district.*') || request()->routeIs('tehsil.*') || request()->routeIs('block.*') || request()->routeIs('village.*') || request()->routeIs('party_master.*') || request()->routeIs('party_bookings.*') ? 'show' : '' }}"
+                    <div class="collapse {{ request()->routeIs('role.*') || request()->routeIs('status.*') || request()->routeIs('country.*') || request()->routeIs('state.*') || request()->routeIs('district.*') || request()->routeIs('tehsil.*') || request()->routeIs('block.*') || request()->routeIs('village.*') || request()->routeIs('party_master.*') || request()->routeIs('party_bookings.*') || request()->routeIs('payment_method.*') ? 'show' : '' }}"
                         id="sidebarMaster">
                         <div class="side-submenu">
                             <a class="nav-link {{ request()->routeIs('role.*') ? 'active' : '' }}"
                                 href="{{ route('role.index') }}"><i class="fas fa-user-tag"></i>Role</a>
                             <a class="nav-link {{ request()->routeIs('status.*') ? 'active' : '' }}"
                                 href="{{ route('status.index') }}"><i class="fas fa-toggle-on"></i>Status</a>
-                            <a class="nav-link {{ request()->routeIs('country.*') ? 'active' : '' }}"
+                            {{-- <a class="nav-link {{ request()->routeIs('country.*') ? 'active' : '' }}"
                                 href="{{ route('country.index') }}"><i class="fas fa-earth-asia"></i>Country</a>
                             <a class="nav-link {{ request()->routeIs('state.*') ? 'active' : '' }}"
                                 href="{{ route('state.index') }}"><i class="fas fa-map"></i>State</a>
@@ -1849,6 +1835,8 @@
                                 href="{{ route('block.index') }}"><i class="fas fa-vector-square"></i>Block</a>
                             <a class="nav-link {{ request()->routeIs('village.*') ? 'active' : '' }}"
                                 href="{{ route('village.index') }}"><i class="fas fa-house"></i>Village</a>
+                            <a class="nav-link {{ request()->routeIs('payment_method.*') ? 'active' : '' }}"
+                                href="{{ route('payment_method.index') }}"><i class="fas fa-credit-card"></i>Payment Method</a> --}}
                         </div>
                     </div>
                 </li>
@@ -1869,22 +1857,10 @@
                         <div class="side-submenu">
                             <a class="nav-link {{ request()->routeIs('pos_user.index') ? 'active' : '' }}"
                                 href="{{ route('pos_user.index') }}"><i class="fas fa-user"></i>Pos</a>
-                            <a class="nav-link {{ request()->routeIs('pos_user.store-order') ? 'active' : '' }}"
-                                href="{{ route('pos_user.store-order') }}"><i class="fas fa-user"></i>Orders</a>
                             <a class="nav-link {{ request()->routeIs('pos_user.orders') ? 'active' : '' }}"
                                 href="{{ route('pos_user.orders') }}"><i class="fas fa-user"></i>Pos Orders</a>
                         </div>
                     </div>
-                </li>
-
-                <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('summer.*') ? 'active' : '' }}" href="{{ route('summer.index') }}">
-                        <div
-                            class="icon icon-shape icon-sm shadow border-radius-md bg-white text-center me-2 d-flex align-items-center justify-content-center">
-                            <i class="fas fa-sun text-dark"></i>
-                        </div>
-                        <span class="nav-link-text ms-1">Summer Section</span>
-                    </a>
                 </li>
 
                 <li class="nav-item">
@@ -1930,10 +1906,33 @@
                     </div>
                 </li>
 
+                <li class="nav-item">
+                    <a class="nav-link {{ request()->routeIs('slider.*') ? 'active' : '' }}" href="{{ route('slider.index') }}">
+                        <div class="icon icon-shape icon-sm shadow border-radius-md bg-white text-center me-2 d-flex align-items-center justify-content-center"><i class="fas fa-images text-dark"></i></div>
+                        <span class="nav-link-text ms-1">Slider</span>
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link {{ request()->routeIs('summer.*') ? 'active' : '' }}" href="{{ route('summer.index') }}">
+                        <div
+                            class="icon icon-shape icon-sm shadow border-radius-md bg-white text-center me-2 d-flex align-items-center justify-content-center">
+                            <i class="fas fa-layer-group text-dark"></i>
+                        </div>
+                        <span class="nav-link-text ms-1">Product Collections</span>
+                    </a>
+                </li>
+                
+                <li class="nav-item">
+                    <a class="nav-link {{ request()->routeIs('promotional.*') ? 'active' : '' }}" href="{{ route('promotional.index') }}">
+                        <div class="icon icon-shape icon-sm shadow border-radius-md bg-white text-center me-2 d-flex align-items-center justify-content-center"><i class="fas fa-bullhorn text-dark"></i></div>
+                        <span class="nav-link-text ms-1">Promotional</span>
+                    </a>
+                </li>
                 <li class="nav-item mt-3">
-                    <a class="nav-link {{ request()->routeIs('setting.*', 'faq.*', 'cms.*', 'slider.*', 'promotional.*', 'email_template.*', 'policy.*') ? '' : 'collapsed' }}"
+                    <a class="nav-link {{ request()->routeIs('setting.*', 'faq.*', 'cms.*', 'email_template.*', 'policy.*') ? '' : 'collapsed' }}"
                         data-bs-toggle="collapse" href="#sidebarSettings" role="button"
-                        aria-expanded="{{ request()->routeIs('setting.*', 'faq.*', 'cms.*', 'slider.*', 'promotional.*', 'email_template.*', 'policy.*') ? 'true' : 'false' }}"
+                        aria-expanded="{{ request()->routeIs('setting.*', 'faq.*', 'cms.*', 'email_template.*', 'policy.*') ? 'true' : 'false' }}"
                         aria-controls="sidebarSettings">
                         <div
                             class="icon icon-shape icon-sm shadow border-radius-md bg-white text-center me-2 d-flex align-items-center justify-content-center">
@@ -1941,7 +1940,7 @@
                         </div>
                         <span class="nav-link-text ms-1">Settings</span>
                     </a>
-                    <div class="collapse {{ request()->routeIs('setting.*', 'faq.*', 'cms.*', 'slider.*', 'promotional.*', 'email_template.*', 'policy.*') ? 'show' : '' }}"
+                    <div class="collapse {{ request()->routeIs('setting.*', 'faq.*', 'cms.*', 'email_template.*', 'policy.*') ? 'show' : '' }}"
                         id="sidebarSettings">
                         <div class="side-submenu">
                             <a class="nav-link {{ request()->routeIs('setting.*') ? 'active' : '' }}"
@@ -1950,10 +1949,6 @@
                                 href="{{ route('faq.index') }}"><i class="fas fa-circle-question"></i>FAQ</a>
                             <a class="nav-link {{ request()->routeIs('cms.*') ? 'active' : '' }}"
                                 href="{{ route('cms.index') }}"><i class="fas fa-file-lines"></i>CMS</a>
-                            <a class="nav-link {{ request()->routeIs('slider.*') ? 'active' : '' }}"
-                                href="{{ route('slider.index') }}"><i class="fas fa-images"></i>Slider</a>
-                            <a class="nav-link {{ request()->routeIs('promotional.*') ? 'active' : '' }}"
-                                href="{{ route('promotional.index') }}"><i class="fas fa-bullhorn"></i>Promotional</a>
                             <a class="nav-link {{ request()->routeIs('email_template.*') ? 'active' : '' }}"
                                 href="{{ route('email_template.index') }}"><i class="fas fa-envelope"></i>Email Template</a>
                             <a class="nav-link {{ request()->routeIs('policy.*') ? 'active' : '' }}"

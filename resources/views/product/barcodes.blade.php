@@ -1,7 +1,7 @@
 @extends('layout.app')
 
 @section('content')
-    <form action="{{ route('product.barcode_print') }}" method="POST" target="_blank">
+    <form action="{{ route('product.barcode_print') }}" method="POST" target="_blank" class="barcode-form">
         @csrf
 
         <div class="row">
@@ -25,7 +25,7 @@
                                     <tr>
 
                                         <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">
-                                            <input type="checkbox" id="select-all">
+                                            <input type="checkbox" id="select-all" aria-label="Select all barcodes">
                                         </th>
 
                                         <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">Sr No.</th>
@@ -42,7 +42,7 @@
 
                                             <td>
                                                 <input type="checkbox" name="ids[]" value="{{ $item->id }}"
-                                                    class="row-checkbox">
+                                                    class="row-checkbox" aria-label="Select barcode {{ $item->sku_product_id }}">
                                             </td>
 
                                             <td>{{ $barcodes->firstItem() + $key }}</td>
@@ -74,16 +74,5 @@
         </div>
 
     </form>
+    @include('shared.barcode-selection')
 @endsection
-
-<script>
-    document.getElementById('select-all').onclick = function() {
-
-        var checkboxes = document.getElementsByClassName('row-checkbox');
-
-        for (var checkbox of checkboxes) {
-            checkbox.checked = this.checked;
-        }
-
-    };
-</script>

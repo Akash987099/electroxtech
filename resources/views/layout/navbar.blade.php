@@ -14,33 +14,6 @@
             <i class="fas fa-sun" aria-hidden="true"></i>
             <span class="theme-toggle-text">Light</span>
           </button>
-          <nav aria-label="breadcrumb">
-    <ol class="breadcrumb bg-transparent mb-1 pb-0 pt-0 px-0">
-
-        <li class="breadcrumb-item text-sm">
-            <a class="opacity-6 text-dark" href="{{ route('index') }}">Admin</a>
-        </li>
-
-        @foreach(generateBreadcrumb() as $key => $crumb)
-            <li class="breadcrumb-item text-sm {{ $loop->last ? 'text-dark active' : '' }}">
-                
-                @if(!$loop->last)
-                    <a class="opacity-6 text-dark" href="{{ $crumb['url'] }}">
-                        {{ $crumb['name'] }}
-                    </a>
-                @else
-                    {{ $crumb['name'] }}
-                @endif
-
-            </li>
-        @endforeach
-
-    </ol>
-
-    <h6 class="font-weight-bolder mb-0">
-        {{ ucfirst(last(explode('.', request()->route()->getName()))) }}
-    </h6>
-</nav>
         </div>
 
         <div class="collapse navbar-collapse mt-0" id="navbar">

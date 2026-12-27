@@ -13,6 +13,10 @@ class LoginController extends Controller
 {
     public function login()
     {
+        if (Auth::guard('admin')->check()) {
+            return redirect()->route('index');
+        }
+
         return view('login');
     }
     public function logins(Request $request)

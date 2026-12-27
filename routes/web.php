@@ -73,7 +73,10 @@ Route::prefix('pos')->controller(LoginController::class)->name('pos.')->group(fu
 });
 
 Route::controller(HomeController::class)->group(function () {
-    Route::get('/', 'index')->name('home');
+    // The public entry point is the admin sign-in page.  Keep the API
+    // explorer available separately so its documentation is never lost.
+    Route::get('/', fn () => redirect()->route('login'))->name('home');
+    Route::get('documentation', 'index')->name('documentation');
 });
 
 // Customer self-order flow. The selected store is kept in the browser session.

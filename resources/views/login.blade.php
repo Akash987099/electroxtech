@@ -321,7 +321,7 @@
     <main class="scene">
         <header class="store-header">
             <a href="{{ route('home') }}" aria-label="ElectroxTech home"><img src="{{ asset('setting/1797531979_logo.png') }}" alt="ElectroxTech"></a>
-            <a href="{{ route('home') }}">&larr; Back to store</a>
+            {{-- <a href="{{ route('documentation') }}">View API documentation &rarr;</a> --}}
         </header>
         <div class="workspace-art" aria-hidden="true">
             <div class="panel panel-left"></div>
@@ -340,8 +340,8 @@
         </aside>
         <section class="card">
             <div class="brand-tag">Secure Access</div>
-            <h1>Sign in to your account</h1>
-            <p class="subtext">Welcome back. Enter your details to continue.</p>
+            <h1>Admin sign in</h1>
+            <p class="subtext">Enter your administrator credentials to continue.</p>
 
             <form method="POST" id="loginForm" action="{{ route('logins') }}">
                 @csrf
@@ -385,7 +385,7 @@
 
                 </div>
 
-                <button class="submit-btn" type="submit">Log in to your account</button>
+                <button class="submit-btn" type="submit">Log in to admin panel</button>
 
             </form>
         </section>

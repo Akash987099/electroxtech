@@ -4,6 +4,12 @@ ELECTROXTECH PROJECT SHOWCASE
 Open index.html in a browser, or visit:
 http://localhost/electr/project-showcase/
 
+CLIENT OPERATIONS GUIDE
+-----------------------
+Open client-guide.html in a browser or use the Client guide link in index.html.
+The guide covers day-to-day management, module workflows, API notes and the
+technical handover. Check deployment-specific menus and integrations locally.
+
 This page documents the ElectroxTech commerce platform, its central admin panel and store POS workflow.
 
 SCREENSHOTS
@@ -15,6 +21,8 @@ Add screenshots inside the img folder. Each feature's filename is the last value
   img/pos-billing.png
 
 Each matching screenshot automatically replaces its placeholder. Use PNG images, preferably full-width desktop captures. Images are displayed without cropping.
+
+Use the View full screenshot button to inspect any available screenshot at a larger size.
 
 CONTENT VERIFIED FROM THE PROJECT
 ---------------------------------

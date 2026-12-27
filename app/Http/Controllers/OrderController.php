@@ -18,6 +18,7 @@ use Milon\Barcode\DNS1D;
 use App\Models\OrderBarcode;
 use App\Models\User;
 use App\Models\Notification;
+use App\Services\InvoiceCalculation;
 use Barryvdh\DomPDF\Facade\Pdf;
 
 class OrderController extends Controller
@@ -327,7 +328,7 @@ class OrderController extends Controller
                     $query->select('id', 'order_id', 'product_id', 'qty', 'price', 'discount', 'final_price');
                 },
                 'items.product' => function ($query) {
-                    $query->select('id', 'name', 'image', 'sku_code', 'hsn_code', 'barcode_base');
+                    $query->select('id', 'name', 'image', 'sku_code', 'hsn_code', 'barcode_base', 'ac_price', 'tax');
                 }
             ])
             ->where('id', $id)
@@ -336,6 +337,10 @@ class OrderController extends Controller
         if (!$order) {
             abort(404, 'Order not found');
         }
+
+        $calculation = (new InvoiceCalculation())->calculate($order->items);
+        $invoiceItems = $calculation['items'];
+        $invoiceSummary = $calculation['summary'];
 
         $user = $this->user->where('id', $order->user_id)->first();
 
@@ -359,6 +364,8 @@ class OrderController extends Controller
         $data = [
             'order' => $order,
             'items' => $order->items,
+            'invoiceItems' => $invoiceItems,
+            'invoiceSummary' => $invoiceSummary,
             'transaction' => $transaction,
             'address' => $defaultAddress,
             'user' => $user

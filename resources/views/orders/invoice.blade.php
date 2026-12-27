@@ -145,6 +145,7 @@
             text-transform: uppercase;
             font-size: 12px;
             text-align: left;
+            white-space: normal !important;
         }
 
         .items-table th:nth-child(2),
@@ -155,6 +156,39 @@
         .items-table td:nth-child(4) {
             text-align: right;
             white-space: nowrap;
+        }
+
+        .items-table th:nth-child(5),
+        .items-table td:nth-child(5),
+        .items-table th:nth-child(6),
+        .items-table td:nth-child(6),
+        .items-table th:nth-child(7),
+        .items-table td:nth-child(7) {
+            text-align: right;
+            white-space: nowrap;
+        }
+
+        .totals-table {
+            width: 310px;
+            margin: -4px 0 16px auto;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        .totals-table td {
+            padding: 5px 0;
+        }
+
+        .totals-table td:last-child {
+            text-align: right;
+            font-weight: 700;
+        }
+
+        .totals-table .grand-total td {
+            padding-top: 8px;
+            border-top: 1px solid #b9cbd7;
+            color: #1a4b63;
+            font-size: 14px;
         }
 
         .section-row td {
@@ -315,29 +349,56 @@
             <table class="items-table">
                 <thead>
                     <tr>
-                        <th style="width: 52%;">Description</th>
-                        <th style="width: 12%;">QTY</th>
-                        <th style="width: 18%;">Unit Price</th>
-                        <th style="width: 18%;">Discount</th>
-                        <th style="width: 18%;">Total</th>
+                        <th style="width: 25%;">Product</th>
+                        <th style="width: 6%;">Qty</th>
+                        <th style="width: 14%;">MRP</th>
+                        <th style="width: 13%;">Discount</th>
+                        <th style="width: 14%;">GST</th>
+                        <th style="width: 14%;">Before GST</th>
+                        <th style="width: 14%;">Total</th>
                     </tr>
                 </thead>
                 <tbody>
-                    @foreach ($items as $key => $item)
+                    @foreach ($invoiceItems as $invoiceItem)
                         <tr>
-                            <td>{{ $item->product->name }}</td>
-                            <td>{{ $item->qty }}</td>
-                            <td>{{ $item->price }}</td>
-                            <td>{{ $item->discount }}</td>
-                            <td><strong>{{ $item->final_price }}</strong></td>
+                            <td>{{ $invoiceItem->item->product->name }}</td>
+                            <td>{{ $invoiceItem->qty }}</td>
+                            <td class="currency">&#8377; {{ number_format($invoiceItem->mrp, 2) }}</td>
+                            <td class="currency">&#8377; {{ number_format($invoiceItem->discount, 2) }}</td>
+                            <td class="currency">{{ number_format($invoiceItem->gst_rate, 2) }}%<br>&#8377; {{ number_format($invoiceItem->gst_amount, 2) }}</td>
+                            <td class="currency">&#8377; {{ number_format($invoiceItem->total - $invoiceItem->gst_amount, 2) }}</td>
+                            <td class="currency"><strong>&#8377; {{ number_format($invoiceItem->total, 2) }}</strong></td>
                         </tr>
                     @endforeach
                 </tbody>
             </table>
+
+            <table class="totals-table">
+                <tr>
+                    <td>MRP Total</td>
+                    <td class="currency">&#8377; {{ number_format($invoiceSummary['mrp_total'], 2) }}</td>
+                </tr>
+                <tr>
+                    <td>Total Discount</td>
+                    <td class="currency">- &#8377; {{ number_format($invoiceSummary['discount_total'], 2) }}</td>
+                </tr>
+                <tr>
+                    <td>Amount before GST</td>
+                    <td class="currency">&#8377; {{ number_format($invoiceSummary['taxable_total'], 2) }}</td>
+                </tr>
+                <tr>
+                    <td>Add: GST</td>
+                    <td class="currency">&#8377; {{ number_format($invoiceSummary['gst_total'], 2) }}</td>
+                </tr>
+                <tr class="grand-total">
+                    <td>Amount Payable</td>
+                    <td class="currency">&#8377; {{ number_format($invoiceSummary['payable_total'], 2) }}</td>
+                </tr>
+            </table>
         </div>
 
         <div class="footer">
-            <div class="total-amount"><span>TOTAL Amount</span>INR {{$order->final_amount}}</div>
+            <div class="total-amount"><span>TOTAL Amount</span><span class="currency">&#8377; {{ number_format($invoiceSummary['payable_total'], 2) }}</span></div>
             <br>
             <div class="footer-text">
                 This is a computer generated invoice and does not require a signature.

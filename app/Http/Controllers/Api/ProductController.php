@@ -29,9 +29,19 @@ class ProductController extends Controller
 {
     public function products()
     {
+        $priceRange = $this->validatedPriceRange();
         try {
+            $priceBounds = Product::where('products.status', 'active')
+                ->whereIn('products.summer_id', Summer::whereNotNull('position')->where('status', 1)->select('id'))
+                ->selectRaw('MIN(CAST(price AS DECIMAL(20, 2))) as min_price, MAX(CAST(price AS DECIMAL(20, 2))) as max_price')
+                ->first();
+            $applyPriceRange = function ($query) use ($priceRange) {
+                $query->when(isset($priceRange['min_price']), fn ($q) => $q->whereRaw('CAST(products.price AS DECIMAL(20, 2)) >= ?', [$priceRange['min_price']]))
+                    ->when(isset($priceRange['max_price']), fn ($q) => $q->whereRaw('CAST(products.price AS DECIMAL(20, 2)) <= ?', [$priceRange['max_price']]));
+            };
             $data = Summer::whereNotNull('position')
-                ->whereHas('products')->with(['products' => function ($query) {
+                ->whereHas('products', $applyPriceRange)->with(['products' => function ($query) use ($applyPriceRange) {
+                    $applyPriceRange($query);
                     $query
                         ->leftJoin('discounts', 'discounts.id', '=', 'products.discount')
                         ->leftJoin('brands', 'brands.id', '=', 'products.brands')
@@ -97,7 +107,9 @@ class ProductController extends Controller
             return response()->json([
                 'status' => true,
                 // 'categories' => $categories,
-                'data'   => $data
+                'data'   => $data,
+                'min_price' => $priceBounds->min_price,
+                'max_price' => $priceBounds->max_price
             ], 200);
         } catch (\Exception $e) {
             return response()->json([
@@ -110,10 +122,14 @@ class ProductController extends Controller
 
     public function summerProducts($id)
     {
+        $priceRange = $this->validatedPriceRange();
         try {
+            $priceBounds = Product::where('summer_id', $id)->selectRaw('MIN(CAST(price AS DECIMAL(20, 2))) as min_price, MAX(CAST(price AS DECIMAL(20, 2))) as max_price')->first();
             $products = Product::leftJoin('discounts', 'discounts.id', '=', 'products.discount')
                 ->leftJoin('brands', 'brands.id', '=', 'products.brands')
                 ->where('products.summer_id', $id)
+                ->when(isset($priceRange['min_price']), fn ($query) => $query->whereRaw('CAST(products.price AS DECIMAL(20, 2)) >= ?', [$priceRange['min_price']]))
+                ->when(isset($priceRange['max_price']), fn ($query) => $query->whereRaw('CAST(products.price AS DECIMAL(20, 2)) <= ?', [$priceRange['max_price']]))
                 ->select(
                     'products.id',
                     'products.name',
@@ -134,7 +150,7 @@ class ProductController extends Controller
                 )
                 ->orderByRaw($this->discountOrderSql())
                 ->orderBy('products.id', 'desc')
-                ->simplePaginate(config('constants.pagination_limit', 100));
+                ->simplePaginate(config('constants.api_product_pagination_limit', 12));
 
             $pagination = $products;
             $products = $pagination->getCollection();
@@ -147,7 +163,9 @@ class ProductController extends Controller
             if ($products->isEmpty()) {
                 return response()->json([
                     'status' => false,
-                    'data'   => []
+                    'data'   => [],
+                    'min_price' => $priceBounds->min_price,
+                    'max_price' => $priceBounds->max_price
                 ], 404);
             }
 
@@ -171,6 +189,8 @@ class ProductController extends Controller
                 'status' => true,
                 'categories' => $categories,
                 'data'   => $products,
+                'min_price' => $priceBounds->min_price,
+                'max_price' => $priceBounds->max_price,
                 'has_more' => $pagination->hasMorePages()
             ], 200);
         } catch (\Exception $e) {
@@ -234,9 +254,13 @@ class ProductController extends Controller
 
     public function allProducts()
     {
+        $priceRange = $this->validatedPriceRange();
         try {
+            $priceBounds = Product::selectRaw('MIN(CAST(price AS DECIMAL(20, 2))) as min_price, MAX(CAST(price AS DECIMAL(20, 2))) as max_price')->first();
             $products = Product::leftJoin('discounts', 'discounts.id', '=', 'products.discount')
                 ->leftJoin('brands', 'brands.id', '=', 'products.brands')
+                ->when(isset($priceRange['min_price']), fn ($query) => $query->whereRaw('CAST(products.price AS DECIMAL(20, 2)) >= ?', [$priceRange['min_price']]))
+                ->when(isset($priceRange['max_price']), fn ($query) => $query->whereRaw('CAST(products.price AS DECIMAL(20, 2)) <= ?', [$priceRange['max_price']]))
                 ->select(
                     'products.id',
                     'products.name',
@@ -257,7 +281,7 @@ class ProductController extends Controller
                 )
                 ->orderByRaw($this->discountOrderSql())
                 ->orderBy('products.id', 'desc')
-                ->simplePaginate(config('constants.pagination_limit', 100));
+                ->simplePaginate(config('constants.api_product_pagination_limit', 12));
 
             $pagination = $products;
             $products = $pagination->getCollection();
@@ -286,7 +310,9 @@ class ProductController extends Controller
             if ($products->isEmpty()) {
                 return response()->json([
                     'status' => false,
-                    'data'   => []
+                    'data'   => [],
+                    'min_price' => $priceBounds->min_price,
+                    'max_price' => $priceBounds->max_price
                 ], 404);
             }
 
@@ -294,6 +320,8 @@ class ProductController extends Controller
                 'status' => true,
                 'categories' => $categories,
                 'data'   => $products,
+                'min_price' => $priceBounds->min_price,
+                'max_price' => $priceBounds->max_price,
                 'has_more' => $pagination->hasMorePages()
             ], 200);
         } catch (\Exception $e) {
@@ -307,14 +335,19 @@ class ProductController extends Controller
 
     public function categoryProducts($name)
     {
+        $priceRange = $this->validatedPriceRange();
         preg_match('/^([123])-/', $name, $typeMatch);
         preg_match('/-(\d+)$/', $name, $idMatch);
 
         $type = $typeMatch[1] ?? null;
         $id = $idMatch[1] ?? null;
         try {
+            $priceColumn = $type == 1 ? 'summer_id' : ($type == 2 ? 'category' : ($type == 3 ? 'sub_category' : 'brands'));
+            $priceBounds = Product::where($priceColumn, $id)->selectRaw('MIN(CAST(price AS DECIMAL(20, 2))) as min_price, MAX(CAST(price AS DECIMAL(20, 2))) as max_price')->first();
             $products = Product::leftJoin('discounts', 'discounts.id', '=', 'products.discount')
-                ->leftJoin('brands', 'brands.id', '=', 'products.brands');
+                ->leftJoin('brands', 'brands.id', '=', 'products.brands')
+                ->when(isset($priceRange['min_price']), fn ($query) => $query->whereRaw('CAST(products.price AS DECIMAL(20, 2)) >= ?', [$priceRange['min_price']]))
+                ->when(isset($priceRange['max_price']), fn ($query) => $query->whereRaw('CAST(products.price AS DECIMAL(20, 2)) <= ?', [$priceRange['max_price']]));
 
             if ($type == 1) {
                 $products = $products->where('summer_id', $id);
@@ -346,7 +379,7 @@ class ProductController extends Controller
             )
                 ->orderByRaw($this->discountOrderSql())
                 ->orderBy('products.id', 'desc')
-                ->simplePaginate(config('constants.pagination_limit', 100));
+                ->simplePaginate(config('constants.api_product_pagination_limit', 12));
 
             $pagination = $products;
             $products = $pagination->getCollection();
@@ -375,7 +408,9 @@ class ProductController extends Controller
             if ($products->isEmpty()) {
                 return response()->json([
                     'status' => false,
-                    'data'   => []
+                    'data'   => [],
+                    'min_price' => $priceBounds->min_price,
+                    'max_price' => $priceBounds->max_price
                 ], 404);
             }
 
@@ -383,6 +418,8 @@ class ProductController extends Controller
                 'status' => true,
                 'categories' => $categories,
                 'data'   => $products,
+                'min_price' => $priceBounds->min_price,
+                'max_price' => $priceBounds->max_price,
                 'has_more' => $pagination->hasMorePages()
             ], 200);
         } catch (\Exception $e) {
@@ -804,6 +841,14 @@ class ProductController extends Controller
             }
             return $product;
         });
+    }
+
+    private function validatedPriceRange(): array
+    {
+        return request()->validate([
+            'min_price' => 'nullable|numeric|min:0',
+            'max_price' => 'nullable|numeric|min:0' . (request()->filled('min_price') ? '|gte:min_price' : ''),
+        ]);
     }
 
     private function discountOrderSql(): string

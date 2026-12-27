@@ -109,15 +109,15 @@
         </a>
 
         @if (Auth::guard('pos')->user()->role == 1)
-            <a href="{{ route('pos.party-bookings') }}"
+            {{-- <a href="{{ route('pos.party-bookings') }}"
                 class="sidebar-link {{ request()->routeIs('pos.party-bookings') ? 'active' : '' }} flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600">
                 <i class="fas fa-calendar-check w-5 text-center"></i>
                 <span>Party Bookings</span>
-            </a>
+            </a> --}}
         @endif
 
         @if (Auth::guard('pos')->user()->role == 1)
-        <a href="{{ route('pos_product.index') }}"
+        {{-- <a href="{{ route('pos_product.index') }}"
             class="sidebar-link {{ request()->routeIs('pos_product.index*') ? 'active' : '' }}
                   flex items-center gap-3 px-3 py-2.5 rounded-xl
                   text-sm font-medium text-slate-600">
@@ -135,7 +135,7 @@
             <i class="fas fa-truck w-5 text-center"></i>
 
             <span>Store Orders</span>
-        </a>
+        </a> --}}
         @endif
 
         <a href="{{ route('pos.policy') }}"

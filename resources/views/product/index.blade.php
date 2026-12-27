@@ -9,10 +9,8 @@
                         <h6 class="m-0">Products</h6>
 
                         <div class="d-flex gap-2 flex-wrap">
-                            <button type="button" class="btn btn-info btn-sm text-white" data-bs-toggle="modal"
-                                data-bs-target="#apiImportModal">Get Products By API</button>
-                            <button type="button" class="btn btn-warning btn-sm" data-bs-toggle="modal"
-                                data-bs-target="#importModal">Import</button>
+                            {{-- <button type="button" class="btn btn-warning btn-sm" data-bs-toggle="modal"
+                                data-bs-target="#importModal">Import</button> --}}
                             <a href="{{ route('product.export') }}" class="btn btn-success btn-sm">Export</a>
                             <a href="{{ route('product.add') }}" class="btn btn-primary btn-sm category-card-add-btn">
                                 + Add
@@ -148,8 +146,8 @@
 
                                         <td>
                                             <a href="{{ route('product.edit', $item->id) }}"
-                                                class="text-xs font-weight-bold mb-0 text-info">
-                                                {{ $item->name }}
+                                                class="text-xs font-weight-bold mb-0 text-info" title="{{ $item->name }}">
+                                                {{ \Illuminate\Support\Str::limit($item->name, 50) }}
                                             </a>
                                             {{-- <p class="text-xs font-weight-bold mb-0">{{ $item->name }}</p> --}}
                                         </td>

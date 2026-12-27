@@ -24,6 +24,7 @@ use App\Models\CardType;
 use App\Models\Notification;
 use App\Models\Status;
 use App\Services\DeliveryQuote;
+use App\Services\InvoiceCalculation;
 
 class OrderController extends Controller
 {
@@ -655,13 +656,18 @@ class OrderController extends Controller
             ], 404);
         }
 
+        $handlingFee = setting('handlink_fee')->description ?? null;
+        $handlingFee = is_numeric($handlingFee) && is_finite((float) $handlingFee)
+            ? (float) $handlingFee
+            : 0;
+
         $order = $this->order
             ->with([
                 'items' => function ($query) {
                     $query->select('id', 'order_id', 'product_id', 'qty', 'price', 'discount', 'final_price');
                 },
                 'items.product' => function ($query) {
-                    $query->select('id', 'name', 'image', 'sku_code', 'hsn_code', 'barcode_base');
+                    $query->select('id', 'name', 'image', 'sku_code', 'hsn_code', 'barcode_base', 'ac_price', 'tax');
                 }
             ])
             ->where('user_id', $user_id)
@@ -674,6 +680,21 @@ class OrderController extends Controller
                 'message' => 'Order not found'
             ], 404);
         }
+
+        $calculation = (new InvoiceCalculation())->calculate($order->items);
+        $invoiceItems = $calculation['items']->map(function ($line) {
+            return [
+                'order_item_id' => $line->item->id,
+                'product_id' => $line->item->product_id,
+                'qty' => $line->qty,
+                'mrp' => $line->mrp,
+                'discount' => $line->discount,
+                'gst_rate' => $line->gst_rate,
+                'gst_amount' => $line->gst_amount,
+                'amount_before_gst' => round($line->total - $line->gst_amount, 2),
+                'total' => $line->total,
+            ];
+        });
 
         $transaction = $this->transcation
             ->where('order_id', $order->id)
@@ -705,11 +726,14 @@ class OrderController extends Controller
                     'payment_status' => $order->payment_status,
                     'payment_method' => $order->payment_method,
                     'total_amount' => $order->total_amount,
+                    // 'handling_fee' => $handlingFee,
                     'total_discount' => $order->total_discount,
                     'final_amount' => $order->final_amount,
                     'created_at' => $order->created_at,
                 ],
                 'items' => $order->items,
+                'invoice_items' => $invoiceItems,
+                'invoice_summary' => $calculation['summary'],
                 'transaction' => $transaction,
                 'address' => $defaultAddress,
             ]

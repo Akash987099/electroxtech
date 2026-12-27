@@ -165,7 +165,7 @@
   <!-- Github buttons -->
   <script async defer src="https://buttons.github.io/buttons.js"></script>
   <!-- Control Center for Soft Dashboard: parallax effects, scripts for the example pages etc -->
-  <script src="{{asset('assets/admin/js/soft-ui-dashboard.min.js?v=1.0.7')}}"></script>
+  <script src="{{asset('assets/admin/js/soft-ui-dashboard.js?v=1.0.9')}}"></script>
   @stack('scripts')
 
 </body>

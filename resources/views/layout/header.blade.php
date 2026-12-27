@@ -11,8 +11,7 @@
             document.documentElement.setAttribute('data-theme', theme);
         })();
     </script>
-    <link rel="apple-touch-icon" sizes="76x76" href="/images/favicon.png">
-    <link rel="icon" type="image/png" href="/images/favicon.png">
+    <link rel="icon" href="{{ asset('favicon.ico') }}">
     <title>
         Electroxtech
     </title>

@@ -136,7 +136,6 @@
                                             <input type="checkbox" class="product-checkbox" value="{{ $item->id }}">
                                         </td>
                                         <td>
-                                            <i class="fas fa-bars text-secondary me-2 drag-handle" style="cursor:move"></i>
                                             {{ $products->firstItem() + $key }}
                                         </td>
 

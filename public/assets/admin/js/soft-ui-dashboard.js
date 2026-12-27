@@ -28,9 +28,9 @@
       var ps1 = new PerfectScrollbar(sidebar);
     };
 
-    if (document.getElementsByClassName('navbar-collapse')[0]) {
-      var fixedplugin = document.querySelector('.navbar:not(.navbar-expand-lg) .navbar-collapse');
-      var ps2 = new PerfectScrollbar(fixedplugin);
+    var navbarCollapse = document.querySelector('.navbar:not(.navbar-expand-lg) .navbar-collapse');
+    if (navbarCollapse) {
+      var ps2 = new PerfectScrollbar(navbarCollapse);
     };
 
     if (document.getElementsByClassName('fixed-plugin')[0]) {
@@ -417,8 +417,9 @@ let referenceButtons = document.querySelector('[data-class]');
 window.addEventListener("resize", navbarColorOnResize);
 
 function navbarColorOnResize() {
+  if (!sidenav) return;
   if (window.innerWidth > 1200) {
-    if (referenceButtons.classList.contains('active') && referenceButtons.getAttribute('data-class') === 'bg-transparent') {
+    if (referenceButtons && referenceButtons.classList.contains('active') && referenceButtons.getAttribute('data-class') === 'bg-transparent') {
       sidenav.classList.remove('bg-white');
     } else {
       sidenav.classList.add('bg-white');
